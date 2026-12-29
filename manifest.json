@@ -1,0 +1,19 @@
+{
+  "name": "The Doors of Runeterra",
+  "short_name": "Doors of Runeterra",
+  "description": "Daily League of Legends trivia game show in Art Deco Noir style.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e0b0a",
+  "theme_color": "#0e0b0a",
+  "orientation": "landscape-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%230e0b0a'/%3E%3Crect x='42' y='28' width='108' height='136' rx='8' fill='none' stroke='%23d4af37' stroke-width='8'/%3E%3Ccircle cx='130' cy='98' r='8' fill='%23d4af37'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

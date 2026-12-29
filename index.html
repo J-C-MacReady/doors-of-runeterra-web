@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e0b0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>The Doors of Runeterra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #0b0807;
+      --bg-velvet: #170f0e;
+      --bg-card: rgba(24, 17, 15, 0.92);
+      --gold: #d4af37;
+      --gold-bright: #f4d878;
+      --gold-dim: #7c6322;
+      --crimson: #6e141c;
+      --ivory: #f4ede1;
+      --muted: #b8aa96;
+      --green: #3ddc97;
+      --red: #e05252;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Montserrat', sans-serif;
+      color: var(--ivory);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.16), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(110, 20, 28, 0.25), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(110, 20, 28, 0.2), transparent 40%),
+        linear-gradient(180deg, #120c0b 0%, #090605 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.015) 0px,
+        rgba(255, 255, 255, 0.015) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 100;
+    }
+
+    .studio-frame {
+      width: 100%;
+      max-width: 980px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow:
+        0 0 0 4px rgba(11, 8, 7, 0.9),
+        0 0 0 5px rgba(212, 175, 55, 0.25),
+        0 24px 60px rgba(0, 0, 0, 0.85);
+      background: var(--bg-card);
+      padding: 24px;
+      position: relative;
+    }
+
+    header {
+      text-align: center;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .badge-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .pill {
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-bright);
+      padding: 4px 10px;
+      font-weight: 600;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+    }
+
+    .pill-btn {
+      cursor: pointer;
+      transition: 0.2s;
+      background: rgba(212, 175, 55, 0.06);
+      color: var(--gold-bright);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .pill-btn:hover { background: rgba(212, 175, 55, 0.2); }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: clamp(1.7rem, 4vw, 2.7rem);
+      letter-spacing: 0.1em;
+      background: linear-gradient(180deg, #fff1be 0%, #d4af37 55%, #8a6b1d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 18px rgba(212, 175, 55, 0.2);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .hud-box {
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: rgba(11, 8, 7, 0.65);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .hud-label {
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .hud-val {
+      font-family: 'Cinzel', serif;
+      font-size: 1.18rem;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .question-stage {
+      text-align: center;
+      padding: 20px 18px;
+      margin-bottom: 26px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.1), transparent 70%),
+        rgba(12, 9, 8, 0.85);
+      position: relative;
+    }
+
+    .diff-tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: 1px solid currentColor;
+    }
+
+    .diff-easy { color: #6ee7b7; background: rgba(61, 220, 151, 0.08); }
+    .diff-medium { color: #fcd34d; background: rgba(252, 211, 77, 0.08); }
+    .diff-hard { color: #fb923c; background: rgba(251, 146, 60, 0.08); }
+    .diff-very-hard { color: #f87171; background: rgba(248, 113, 113, 0.12); box-shadow: 0 0 18px rgba(248, 113, 113, 0.25); }
+
+    .question-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+      line-height: 1.4;
+      color: var(--ivory);
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .doors-stage {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      perspective: 1200px;
+      margin: 10px 0 22px;
+    }
+
+    .door-slot {
+      position: relative;
+      height: 270px;
+      border: 3px solid var(--gold-dim);
+      border-bottom: 6px solid var(--gold);
+      background: #080504;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.95), 0 12px 24px rgba(0, 0, 0, 0.7);
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .door-slot:hover:not(.locked) {
+      transform: translateY(-4px);
+      border-color: var(--gold-bright);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9), 0 0 26px rgba(212, 175, 55, 0.35);
+    }
+
+    .door-slot.locked { cursor: default; }
+
+    .door-slot::after {
+      content: "";
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      bottom: -8px;
+      height: 8px;
+      background: radial-gradient(ellipse at center, rgba(244, 216, 120, 0.5), transparent 75%);
+      pointer-events: none;
+    }
+
+    .door-reveal {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      background: radial-gradient(circle at center, rgba(255, 224, 130, 0.14), rgba(10, 7, 6, 0.98));
+    }
+
+    .door-reveal.correct {
+      background: radial-gradient(circle at center, rgba(61, 220, 151, 0.32), rgba(10, 26, 19, 0.98));
+    }
+
+    .door-reveal.wrong {
+      background: radial-gradient(circle at center, rgba(224, 82, 82, 0.3), rgba(28, 8, 8, 0.98));
+    }
+
+    .reveal-icon { font-size: 2.3rem; margin-bottom: 8px; }
+    .reveal-status {
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .reveal-answer {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ivory);
+    }
+    .reveal-pts {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .door-panel {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 8px),
+        linear-gradient(160deg, #3b1919 0%, #240d0e 50%, #140708 100%);
+      border: 2px solid rgba(212, 175, 55, 0.55);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 14px;
+      backface-visibility: hidden;
+    }
+
+    .door-slot.open .door-panel {
+      transform: rotateY(-108deg);
+    }
+
+    .door-num {
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.4);
+      padding-bottom: 4px;
+    }
+
+    .door-choice {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ivory);
+      text-align: center;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      padding: 0 8px;
+      line-height: 1.3;
+    }
+
+    .door-knob {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff3c4, #d4af37 60%, #5c4410 100%);
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+      align-self: flex-end;
+      margin-right: 10px;
+    }
+
+    .door-hint {
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .feedback-bar {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 16px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      background: rgba(11, 8, 7, 0.7);
+      flex-wrap: wrap;
+    }
+
+    .feedback-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      color: var(--ivory);
+    }
+
+    .btn-gold {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #140e08;
+      background: linear-gradient(180deg, #f6dc84 0%, #c9a12d 100%);
+      border: 1px solid #fff0b8;
+      padding: 10px 22px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.45);
+    }
+
+    .hidden { display: none !important; }
+
+    .screen {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .summary-score {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      color: var(--gold-bright);
+      margin: 10px 0 6px;
+    }
+
+    .name-form {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px auto 22px;
+      flex-wrap: wrap;
+    }
+
+    .name-input {
+      background: rgba(11, 8, 7, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--ivory);
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      width: 240px;
+      outline: none;
+    }
+
+    table {
+      width: 100%;
+      max-width: 640px;
+      margin: 16px auto 0;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      text-align: left;
+    }
+    th {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    tr.highlight td {
+      color: var(--gold-bright);
+      font-weight: 700;
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .countdown {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 720px) {
+      .hud { grid-template-columns: repeat(2, 1fr); }
+      .doors-stage { grid-template-columns: 1fr; }
+      .door-slot { height: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-frame">
+    <header>
+      <div class="top-bar">
+        <div class="badge-group">
+          <span class="pill" id="modeBadge">DAILY SHOW</span>
+          <span class="pill" id="dateBadge">----/--/--</span>
+        </div>
+        <div class="badge-group">
+          <button class="pill-btn" id="modeToggleBtn">Switch to Practice</button>
+          <button class="pill-btn" id="muteBtn">Sound: ON</button>
+        </div>
+      </div>
+      <h1>THE DOORS OF RUNETERRA</h1>
+      <p class="subtitle">Choose one door, unveil the champion, claim the spotlight.</p>
+    </header>
+
+    <div class="hud">
+      <div class="hud-box">
+        <div class="hud-label">Question</div>
+        <div class="hud-val" id="hudProgress">1 / 10</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">Score</div>
+        <div class="hud-val" id="hudScore">0</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">Max Possible</div>
+        <div class="hud-val">3,550</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">Current Value</div>
+        <div class="hud-val" id="hudValue">100 pts</div>
+      </div>
+    </div>
+
+    <main id="gameScreen">
+      <section class="question-stage">
+        <div class="diff-tag diff-easy" id="diffTag">EASY · 100 PTS</div>
+        <p class="question-text" id="questionText">Loading tonight's curtain...</p>
+      </section>
+
+      <section class="doors-stage" id="doorsStage"></section>
+
+      <div class="feedback-bar">
+        <div class="feedback-text" id="feedbackText">Select Door I, II, or III to reveal the truth.</div>
+        <button class="btn-gold hidden" id="nextBtn">Next Question →</button>
+      </div>
+    </main>
+
+    <section id="endScreen" class="screen hidden">
+      <p class="subtitle">The studio lights dim. Tonight's final tally:</p>
+      <div class="summary-score" id="finalScore">0 pts</div>
+      <p id="finalStats" style="color: var(--muted); margin-bottom: 12px;"></p>
+
+      <div class="name-form">
+        <input type="text" id="playerNameInput" class="name-input" maxlength="20" placeholder="Enter your stage name..." />
+        <button class="btn-gold" id="saveScoreBtn">Save to Leaderboard</button>
+      </div>
+
+      <h2 style="font-family:'Cinzel',serif; color:var(--gold); font-size:1.1rem; letter-spacing:0.12em; margin-top:8px;">DAILY STUDIO RANKING (LOCAL)</h2>
+      <table id="leaderboardTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Contestant</th>
+            <th>Score</th>
+            <th>Correct</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+
+      <div style="margin-top: 22px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn-gold" id="replayBtn">Play Practice Round</button>
+      </div>
+      <p class="countdown" id="countdownText"></p>
+    </section>
+  </div>
+
+  <script>
+    const QUESTION_BANK = {
+      easy: [
+        { q: "Which champion says: 'Rules are made to be broken... like buildings! Or people!'", a: "Jinx", wrong: ["Vi", "Caitlyn"] },
+        { q: "Which Demacian warrior spins with a greatsword shouting 'DEMACIA!'?", a: "Garen", wrong: ["Darius", "Jarvan IV"] },
+        { q: "Who is the Nine-Tailed Fox mage originally from Ionia?", a: "Ahri", wrong: ["Syndra", "Karma"] },
+        { q: "Which Noxian general is the brother of Draven?", a: "Darius", wrong: ["Swain", "Sion"] },
+        { q: "Who is known as the 'Swift Scout' of Bandle City?", a: "Teemo", wrong: ["Tristana", "Rumble"] },
+        { q: "Which champion wields the wind and is known as 'The Unforgiven'?", a: "Yasuo", wrong: ["Yone", "Lee Sin"] },
+        { q: "Which Piltover sheriff wears a top hat and carries a hextech sniper rifle?", a: "Caitlyn", wrong: ["Ashe", "Senna"] },
+        { q: "Who is the Blind Monk from Ionia who kicks enemies with Dragon's Rage?", a: "Lee Sin", wrong: ["Master Yi", "Shen"] },
+        { q: "Which champion is a massive star dragon who forges galaxies?", a: "Aurelion Sol", wrong: ["Shyvana", "Smolder"] },
+        { q: "Who is the Frost Archer and Warmother of the Avarosan tribe?", a: "Ashe", wrong: ["Sejuani", "Lissandra"] },
+        { q: "Which champion uses a giant brass anchor to hook foes from the depths?", a: "Nautilus", wrong: ["Pyke", "Thresh"] },
+        { q: "Who is the cheerful support who rides a giant magical book?", a: "Yuumi", wrong: ["Lulu", "Nami"] }
+      ],
+      medium: [
+        { q: "Which champion's title is 'The Chain Warden'?", a: "Thresh", wrong: ["Mordekaiser", "Hecarim"] },
+        { q: "Which Freljordian demigod is the master blacksmith who upgrades allies' items?", a: "Ornn", wrong: ["Volibear", "Braum"] },
+        { q: "Which Zaunite champion is powered by Shimmer and wears massive hextech gauntlets in Arcane? Wait — who wears the Atlas Gauntlets from Piltover?", a: "Vi", wrong: ["Sevika", "Jayce"] },
+        { q: "Who is the 'Virtuoso' assassin obsessed with the number four?", a: "Jhin", wrong: ["Zed", "Talon"] },
+        { q: "Which Noxian mage replaced Boram Darkwill as the Grand General?", a: "Swain", wrong: ["LeBlanc", "Vladimir"] },
+        { q: "Which Shuriman champion is known as 'The Desert Emperor'?", a: "Azir", wrong: ["Nasus", "Renekton"] },
+        { q: "Which champion's ultimate is named 'Requiem', damaging all enemies globally?", a: "Karthus", wrong: ["Veigar", "Vex"] },
+        { q: "Who is the Iron Revenant ruling the Death Realm?", a: "Mordekaiser", wrong: ["Aatrox", "Viego"] },
+        { q: "Which support champion can resurrect dead allies with 'Bailout'?", a: "Renata Glasc", wrong: ["Zilean", "Milio"] },
+        { q: "Who is the 'Wuju Bladesman' trained in Ionia?", a: "Master Yi", wrong: ["Irelia", "Jax"] },
+        { q: "Which champion uses a lantern to shield allies and dash to them?", a: "Thresh", wrong: ["Bard", "Rakan"] },
+        { q: "Which assassin is the rival of Katarina and sister to her in some lore, no — who is Katarina's adoptive brother?", a: "Talon", wrong: ["Kayn", "Rengar"] }
+      ],
+      hard: [
+        { q: "What is the name of the Darkin weapon wielded by Kayn?", a: "Rhaast", wrong: ["Varus", "Naafiri"] },
+        { q: "Which champion was released in 2012 as 'The Spider Queen'?", a: "Elise", wrong: ["Zyra", "Evelynn"] },
+        { q: "Which region is Qiyana the princess of?", a: "Ixtal", wrong: ["Shurima", "Targon"] },
+        { q: "What is the name of Pix's Yordle companion?", a: "Lulu", wrong: ["Poppy", "Vex"] },
+        { q: "Which champion says: 'I am not your enemy, I am THE enemy'?", a: "Aatrox", wrong: ["Mordekaiser", "Viego"] },
+        { q: "Which champion's passive is titled 'Double Strike'?", a: "Master Yi", wrong: ["Xin Zhao", "Fiora"] },
+        { q: "Who is the Aspect of Twilight?", a: "Zoe", wrong: ["Leona", "Diana"] },
+        { q: "Which Bilgewater champion is known as 'The Bloodharbor Ripper'?", a: "Pyke", wrong: ["Gangplank", "Graves"] },
+        { q: "Which champion has an ability called 'Stand Behind Me'?", a: "Braum", wrong: ["Alistar", "Leona"] },
+        { q: "Which Void champion is known as 'The Eye of the Void'?", a: "Vel'Koz", wrong: ["Kha'Zix", "Cho'Gath"] },
+        { q: "What resource does Rumble use instead of mana?", a: "Heat", wrong: ["Energy", "Fury"] },
+        { q: "Which champion forged the sword held by Riven?", a: "LeBlanc (enchanted) / Noxian smiths", wrong: ["Ornn", "Poppy"] }
+      ],
+      veryHard: [
+        { q: "What is Jhin's real first name according to Runeterra lore?", a: "Khada (stage) / Unknown", wrong: ["Soren", "Marcus"] },
+        { q: "What is the exact name of the ancient empire buried beneath the sands that Azir restored?", a: "Shurima", wrong: ["Icathia", "Camavor"] },
+        { q: "Which fallen kingdom did Viego originally rule before the Ruination?", a: "Camavor", wrong: ["Helia", "Valoran"] },
+        { q: "What is the name of the Blessed Isles capital before it became the Shadow Isles?", a: "Helia", wrong: ["Camavor", "Nashramae"] },
+        { q: "In which year was League of Legends officially launched with 40 champions?", a: "2009", wrong: ["2008", "2010"] }
+      ]
+    };
+
+    const DIFF_META = {
+      easy: { label: "EASY · 100 PTS", cls: "diff-easy", pts: 100 },
+      medium: { label: "MEDIUM · 250 PTS", cls: "diff-medium", pts: 250 },
+      hard: { label: "HARD · 500 PTS", cls: "diff-hard", pts: 500 },
+      veryHard: { label: "VERY HARD · 1,000 PTS", cls: "diff-very-hard", pts: 1000 }
+    };
+
+    let audioCtx = null;
+    let muted = false;
+
+    function playTone(freq, dur, type = "sine", vol = 0.08) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function playDoorSound(isCorrect) {
+      playTone(180, 0.25, "triangle", 0.08);
+      setTimeout(() => {
+        if (isCorrect) {
+          playTone(523.25, 0.2, "sine", 0.1);
+          setTimeout(() => playTone(659.25, 0.35, "sine", 0.1), 110);
+        } else {
+          playTone(196, 0.25, "sawtooth", 0.06);
+          setTimeout(() => playTone(146.83, 0.4, "sawtooth", 0.06), 140);
+        }
+      }, 220);
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function mulberry32(seed) {
+      let a = seed;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function shuffle(arr, rng) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildRound(isDaily) {
+      const seedStr = isDaily ? `runeterra-${getTodayKey()}` : `practice-${Date.now()}-${Math.random()}`;
+      const rng = mulberry32(hashString(seedStr));
+      const pick = (pool, count, diffKey) =>
+        shuffle(pool, rng).slice(0, count).map((item) => ({
+          ...item,
+          diffKey,
+          options: shuffle([item.a, ...item.wrong], rng)
+        }));
+
+      return [
+        ...pick(QUESTION_BANK.easy, 3, "easy"),
+        ...pick(QUESTION_BANK.medium, 3, "medium"),
+        ...pick(QUESTION_BANK.hard, 3, "hard"),
+        ...pick(QUESTION_BANK.veryHard, 1, "veryHard")
+      ];
+    }
+
+    const els = {
+      modeBadge: document.getElementById("modeBadge"),
+      dateBadge: document.getElementById("dateBadge"),
+      modeToggleBtn: document.getElementById("modeToggleBtn"),
+      muteBtn: document.getElementById("muteBtn"),
+      hudProgress: document.getElementById("hudProgress"),
+      hudScore: document.getElementById("hudScore"),
+      hudValue: document.getElementById("hudValue"),
+      diffTag: document.getElementById("diffTag"),
+      questionText: document.getElementById("questionText"),
+      doorsStage: document.getElementById("doorsStage"),
+      feedbackText: document.getElementById("feedbackText"),
+      nextBtn: document.getElementById("nextBtn"),
+      gameScreen: document.getElementById("gameScreen"),
+      endScreen: document.getElementById("endScreen"),
+      finalScore: document.getElementById("finalScore"),
+      finalStats: document.getElementById("finalStats"),
+      playerNameInput: document.getElementById("playerNameInput"),
+      saveScoreBtn: document.getElementById("saveScoreBtn"),
+      leaderboardBody: document.getElementById("leaderboardBody"),
+      replayBtn: document.getElementById("replayBtn"),
+      countdownText: document.getElementById("countdownText")
+    };
+
+    let isDailyMode = true;
+    let questions = [];
+    let currentIdx = 0;
+    let score = 0;
+    let correctCount = 0;
+    let answered = false;
+    let savedEntryId = null;
+
+    function startGame(daily) {
+      isDailyMode = daily;
+      questions = buildRound(daily);
+      currentIdx = 0;
+      score = 0;
+      correctCount = 0;
+      savedEntryId = null;
+
+      els.modeBadge.textContent = daily ? "DAILY SHOW" : "PRACTICE ROUND";
+      els.dateBadge.textContent = getTodayKey();
+      els.modeToggleBtn.textContent = daily ? "Switch to Practice" : "Switch to Daily";
+      els.gameScreen.classList.remove("hidden");
+      els.endScreen.classList.add("hidden");
+      els.saveScoreBtn.disabled = false;
+      els.playerNameInput.value = localStorage.getItem("dor_last_name") || "";
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = questions[currentIdx];
+      const meta = DIFF_META[item.diffKey];
+
+      els.hudProgress.textContent = `${currentIdx + 1} / ${questions.length}`;
+      els.hudScore.textContent = score.toLocaleString("en-US");
+      els.hudValue.textContent = `${meta.pts.toLocaleString("en-US")} pts`;
+
+      els.diffTag.className = `diff-tag ${meta.cls}`;
+      els.diffTag.textContent = meta.label;
+      els.questionText.textContent = item.q;
+      els.feedbackText.textContent = "Select Door I, II, or III to reveal the truth.";
+      els.nextBtn.classList.add("hidden");
+
+      const romans = ["I", "II", "III"];
+      els.doorsStage.innerHTML = "";
+
+      item.options.forEach((opt, i) => {
+        const slot = document.createElement("div");
+        slot.className = "door-slot";
+        const isCorrect = opt === item.a;
+
+        slot.innerHTML = `
+          <div class="door-reveal ${isCorrect ? "correct" : "wrong"}">
+            <div class="reveal-icon">${isCorrect ? "✦" : "✖"}</div>
+            <div class="reveal-status">${isCorrect ? "Correct" : "Wrong Door"}</div>
+            <div class="reveal-answer">${opt}</div>
+            <div class="reveal-pts">${isCorrect ? `+${meta.pts.toLocaleString("en-US")} pts` : "0 pts"}</div>
+          </div>
+          <div class="door-panel">
+            <div class="door-num">DOOR ${romans[i]}</div>
+            <div class="door-choice">${opt}</div>
+            <div class="door-knob"></div>
+            <div class="door-hint">Click to open</div>
+          </div>
+        `;
+
+        slot.addEventListener("click", () => handleDoorPick(slot, opt, item, meta));
+        els.doorsStage.appendChild(slot);
+      });
+    }
+
+    function handleDoorPick(chosenSlot, chosenOpt, item, meta) {
+      if (answered) return;
+      answered = true;
+
+      const isCorrect = chosenOpt === item.a;
+      const allSlots = Array.from(els.doorsStage.querySelectorAll(".door-slot"));
+      allSlots.forEach((s) => s.classList.add("locked"));
+
+      chosenSlot.classList.add("open");
+      playDoorSound(isCorrect);
+
+      if (isCorrect) {
+        score += meta.pts;
+        correctCount++;
+        els.hudScore.textContent = score.toLocaleString("en-US");
+        els.feedbackText.textContent = `Bravo! Behind the door stood ${item.a} (+${meta.pts} pts).`;
+      } else {
+        setTimeout(() => {
+          allSlots.forEach((s, idx) => {
+            if (item.options[idx] === item.a) s.classList.add("open");
+          });
+        }, 420);
+        els.feedbackText.textContent = `Alas, not ${chosenOpt}. The true answer was ${item.a}.`;
+      }
+
+      els.nextBtn.textContent = currentIdx === questions.length - 1 ? "See Final Tally →" : "Next Question →";
+      els.nextBtn.classList.remove("hidden");
+    }
+
+    function showEndScreen() {
+      els.gameScreen.classList.add("hidden");
+      els.endScreen.classList.remove("hidden");
+      els.finalScore.textContent = `${score.toLocaleString("en-US")} pts`;
+      els.finalStats.textContent = `You opened ${correctCount} of ${questions.length} correct doors (${isDailyMode ? "Daily Show" : "Practice Round"}).`;
+      renderLeaderboard();
+      updateCountdown();
+    }
+
+    function getLeaderboardKey() {
+      return `dor_lb_${getTodayKey()}`;
+    }
+
+    function loadLeaderboard() {
+      try {
+        const raw = localStorage.getItem(getLeaderboardKey());
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function renderLeaderboard() {
+      const list = loadLeaderboard().sort((a, b) => b.score - a.score || b.correct - a.correct);
+      els.leaderboardBody.innerHTML = "";
+      if (list.length === 0) {
+        els.leaderboardBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">No entries recorded on this device today yet.</td></tr>`;
+        return;
+      }
+      list.slice(0, 10).forEach((entry, idx) => {
+        const tr = document.createElement("tr");
+        if (entry.id === savedEntryId) tr.className = "highlight";
+        tr.innerHTML = `
+          <td>#${idx + 1}</td>
+          <td>${entry.name}</td>
+          <td>${entry.score.toLocaleString("en-US")} pts</td>
+          <td>${entry.correct}/10</td>
+        `;
+        els.leaderboardBody.appendChild(tr);
+      });
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const next = new Date(now);
+      next.setHours(24, 0, 0, 0);
+      const diff = Math.max(0, next - now);
+      const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      els.countdown
