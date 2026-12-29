@@ -847,4 +847,49 @@
       const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
       const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
       const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
-      els.countdown
+      els.countdownText.textContent = `Next daily show in ${h}:${m}:${s}`;
+    }
+
+    els.nextBtn.addEventListener("click", () => {
+      if (currentIdx < questions.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      } else {
+        showEndScreen();
+      }
+    });
+
+    els.modeToggleBtn.addEventListener("click", () => startGame(!isDailyMode));
+    els.replayBtn.addEventListener("click", () => startGame(false));
+
+    els.muteBtn.addEventListener("click", () => {
+      muted = !muted;
+      els.muteBtn.textContent = muted ? "Sound: OFF" : "Sound: ON";
+    });
+
+    els.saveScoreBtn.addEventListener("click", () => {
+      const name = (els.playerNameInput.value || "").trim() || "Mystery Guest";
+      localStorage.setItem("dor_last_name", name);
+      const list = loadLeaderboard();
+      savedEntryId = `${Date.now()}`;
+      list.push({ id: savedEntryId, name, score, correct: correctCount });
+      localStorage.setItem(getLeaderboardKey(), JSON.stringify(list));
+      els.saveScoreBtn.disabled = true;
+      renderLeaderboard();
+    });
+
+    setInterval(() => {
+      if (!els.endScreen.classList.contains("hidden")) updateCountdown();
+    }, 1000);
+
+    startGame(true);
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
